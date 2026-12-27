@@ -2,6 +2,9 @@ import Cocoa
 import WebKit
 import UserNotifications
 
+/// Interface text. Keys are the Hungarian texts; translations are in Resources/<language>.lproj.
+func L(_ key: String) -> String { NSLocalizedString(key, comment: "") }
+
 let startURL = URL(string: "https://www.facebook.com/messages/")!
 let allowedHosts = ["facebook.com", "messenger.com", "fbcdn.net", "fbsbx.com", "facebook.net", "meta.com"]
 
@@ -211,7 +214,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
-        let a = NSAlert(); a.messageText = message; a.addButton(withTitle: "OK"); a.addButton(withTitle: "Mégse")
+        let a = NSAlert(); a.messageText = message; a.addButton(withTitle: "OK"); a.addButton(withTitle: L("Mégse"))
         completionHandler(a.runModal() == .alertFirstButtonReturn)
     }
 
@@ -248,39 +251,83 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     @objc func zoomReset() { webView.pageZoom = 1.0 }
     @objc func showWindow() { window.makeKeyAndOrderFront(nil) }
 
+    // Language: macOS picks it from the system setting unless the user chose one here (or in System Settings).
+    static let languages = [("hu", "Magyar"), ("sk", "Slovenčina"), ("en", "English")]
+    var chosenLanguage: String? {
+        guard let id = Bundle.main.bundleIdentifier,
+              let first = (UserDefaults.standard.persistentDomain(forName: id)?["AppleLanguages"] as? [String])?.first else { return nil }
+        return String(first.prefix(2))
+    }
+    func languageMenu() -> NSMenu {
+        let menu = NSMenu(title: L("Nyelv"))
+        func add(_ title: String, _ code: String?) {
+            let i = NSMenuItem(title: title, action: #selector(chooseLanguage(_:)), keyEquivalent: "")
+            i.target = self
+            i.representedObject = code
+            i.state = chosenLanguage == code ? .on : .off
+            menu.addItem(i)
+        }
+        add(L("A Mac nyelve"), nil)
+        menu.addItem(.separator())
+        for (code, name) in Self.languages { add(name, code) }
+        return menu
+    }
+    @objc func chooseLanguage(_ sender: NSMenuItem) {
+        let code = sender.representedObject as? String
+        guard code != chosenLanguage else { return }
+        if let code = code { UserDefaults.standard.set([code], forKey: "AppleLanguages") }
+        else { UserDefaults.standard.removeObject(forKey: "AppleLanguages") }
+        sender.menu?.items.forEach { $0.state = $0 === sender ? .on : .off }
+        let a = NSAlert()
+        a.messageText = L("Az új nyelv az újraindítás után jelenik meg.")
+        a.addButton(withTitle: L("Újraindítás most"))
+        a.addButton(withTitle: L("Később"))
+        guard a.runModal() == .alertFirstButtonReturn else { return }
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/bin/sh")
+        p.arguments = ["-c", "while kill -0 \"$1\" 2>/dev/null; do sleep 0.2; done; open \"$2\"", "dumcsi-restart",
+                       String(ProcessInfo.processInfo.processIdentifier), Bundle.main.bundlePath]
+        do { try p.run() } catch { return }
+        NSApp.terminate(nil)
+    }
+
     func buildMenu() {
         let main = NSMenu()
         func item(_ t: String, _ s: Selector?, _ k: String, _ m: NSEvent.ModifierFlags = .command) -> NSMenuItem {
             let i = NSMenuItem(title: t, action: s, keyEquivalent: k); i.keyEquivalentModifierMask = m; return i
         }
         let appMenu = NSMenu()
-        appMenu.addItem(item("Frissítés keresése…", #selector(checkForUpdates), ""))
+        appMenu.addItem(item(L("Frissítés keresése…"), #selector(checkForUpdates), ""))
         appMenu.addItem(.separator())
-        appMenu.addItem(item("Dumcsi elrejtése", #selector(NSApplication.hide(_:)), "h"))
-        appMenu.addItem(item("Többi elrejtése", #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]))
+        let langTop = NSMenuItem(title: L("Nyelv"), action: nil, keyEquivalent: "")
+        langTop.submenu = languageMenu()
+        appMenu.addItem(langTop)
         appMenu.addItem(.separator())
-        appMenu.addItem(item("Kilépés", #selector(NSApplication.terminate(_:)), "q"))
-        let editMenu = NSMenu(title: "Szerkesztés")
-        editMenu.addItem(item("Visszavonás", Selector(("undo:")), "z"))
-        editMenu.addItem(item("Ismét", Selector(("redo:")), "z", [.command, .shift]))
+        appMenu.addItem(item(L("Dumcsi elrejtése"), #selector(NSApplication.hide(_:)), "h"))
+        appMenu.addItem(item(L("Többi elrejtése"), #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]))
+        appMenu.addItem(.separator())
+        appMenu.addItem(item(L("Kilépés"), #selector(NSApplication.terminate(_:)), "q"))
+        let editMenu = NSMenu(title: L("Szerkesztés"))
+        editMenu.addItem(item(L("Visszavonás"), Selector(("undo:")), "z"))
+        editMenu.addItem(item(L("Ismét"), Selector(("redo:")), "z", [.command, .shift]))
         editMenu.addItem(.separator())
-        editMenu.addItem(item("Kivágás", #selector(NSText.cut(_:)), "x"))
-        editMenu.addItem(item("Másolás", #selector(NSText.copy(_:)), "c"))
-        editMenu.addItem(item("Beillesztés", #selector(NSText.paste(_:)), "v"))
-        editMenu.addItem(item("Összes kijelölése", #selector(NSText.selectAll(_:)), "a"))
-        let viewMenu = NSMenu(title: "Nézet")
-        viewMenu.addItem(item("Újratöltés", #selector(reload), "r"))
-        viewMenu.addItem(item("Főoldal", #selector(goHome), "0", [.command, .shift]))
-        viewMenu.addItem(item("Vissza", #selector(goBack), "["))
-        viewMenu.addItem(item("Előre", #selector(goForward), "]"))
+        editMenu.addItem(item(L("Kivágás"), #selector(NSText.cut(_:)), "x"))
+        editMenu.addItem(item(L("Másolás"), #selector(NSText.copy(_:)), "c"))
+        editMenu.addItem(item(L("Beillesztés"), #selector(NSText.paste(_:)), "v"))
+        editMenu.addItem(item(L("Összes kijelölése"), #selector(NSText.selectAll(_:)), "a"))
+        let viewMenu = NSMenu(title: L("Nézet"))
+        viewMenu.addItem(item(L("Újratöltés"), #selector(reload), "r"))
+        viewMenu.addItem(item(L("Főoldal"), #selector(goHome), "0", [.command, .shift]))
+        viewMenu.addItem(item(L("Vissza"), #selector(goBack), "["))
+        viewMenu.addItem(item(L("Előre"), #selector(goForward), "]"))
         viewMenu.addItem(.separator())
-        viewMenu.addItem(item("Nagyítás", #selector(zoomIn), "+"))
-        viewMenu.addItem(item("Kicsinyítés", #selector(zoomOut), "-"))
-        viewMenu.addItem(item("Eredeti méret", #selector(zoomReset), "0"))
-        let winMenu = NSMenu(title: "Ablak")
-        winMenu.addItem(item("Dumcsi ablak", #selector(showWindow), "1"))
-        winMenu.addItem(item("Bezárás", #selector(NSWindow.performClose(_:)), "w"))
-        winMenu.addItem(item("Kis méret", #selector(NSWindow.performMiniaturize(_:)), "m"))
+        viewMenu.addItem(item(L("Nagyítás"), #selector(zoomIn), "+"))
+        viewMenu.addItem(item(L("Kicsinyítés"), #selector(zoomOut), "-"))
+        viewMenu.addItem(item(L("Eredeti méret"), #selector(zoomReset), "0"))
+        let winMenu = NSMenu(title: L("Ablak"))
+        winMenu.addItem(item(L("Dumcsi ablak"), #selector(showWindow), "1"))
+        winMenu.addItem(item(L("Bezárás"), #selector(NSWindow.performClose(_:)), "w"))
+        winMenu.addItem(item(L("Kis méret"), #selector(NSWindow.performMiniaturize(_:)), "m"))
         for m in [appMenu, editMenu, viewMenu, winMenu] {
             let top = NSMenuItem(); top.submenu = m; main.addItem(top)
         }

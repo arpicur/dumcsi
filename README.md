@@ -22,6 +22,7 @@ macOS 13 vagy újabb kell hozzá. Apple chipes és Inteles Macre is készült.
 - Csak a csevegést mutatja, a Facebook többi része nélkül. A többi link a böngésződben nyílik meg.
 - Mac-értesítést küld az új üzenetekről, és a Dockban mutatja az olvasatlanok számát.
 - Fájlokat küldhetsz és tölthetsz le vele. Hívásokhoz a kamera és a mikrofon használatát kéri.
+- Magyarul, szlovákul és angolul tud. Alapból a Mac nyelvét követi, más nyelv esetén angol. Átállítás: **Dumcsi menü → Nyelv**.
 - Az ablak bezárása után is fut, hogy az értesítések megérkezzenek. Kilépés: **⌘Q**.
 
 ## Frissítés
@@ -36,7 +37,7 @@ A belépés a Facebook saját oldalán történik, és a Mac-eden marad meg. A D
 
 ## Fejlesztőknek
 
-Fordítás: `./build.sh`. Új kiadás: `version.conf` és `RELEASE_NOTES.txt` módosítása, commit és push, majd `./release.sh`. A kiadáshoz szükséges titkos aláírókulcs nincs a tárhelyben.
+Fordítás: `./build.sh`. Új kiadás: `version.conf` és a `release_notes` mappa módosítása, commit és push, majd `./release.sh`. A kiadáshoz szükséges titkos aláírókulcs nincs a tárhelyben.
 
 ---
 

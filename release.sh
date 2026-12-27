@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build, sign and publish the version in version.conf as a GitHub release.
-# Before running: raise VERSION and BUILD, edit RELEASE_NOTES.txt, commit and push.
+# Before running: raise VERSION and BUILD, edit release_notes/*.txt, commit and push.
 #   ./release.sh            publish
 #   PUBLISH=0 ./release.sh  only build into dist/
 # The Ed25519 private key lives only in the macOS Keychain ("Dumcsi podpis"). Never replace it:
@@ -32,12 +32,14 @@ SIG="$(KC | "$T/sign" sign - dist/Dumcsi.zip)"
 python3 - "$VERSION" "$BUILD" "$REPO" "$SIG" <<'PY'
 import json, sys
 v, b, repo, sig = sys.argv[1:]
+notes = {l: open(f"release_notes/{l}.txt", encoding="utf-8").read().strip() for l in ("hu", "sk", "en")}
 json.dump({"version": v, "build": int(b), "url": f"https://github.com/{repo}/releases/download/v{v}/Dumcsi.zip",
-           "signature": sig, "notes": open("RELEASE_NOTES.txt", encoding="utf-8").read().strip()},
+           "signature": sig, "notes": notes["hu"], "notesByLanguage": notes},
           open("dist/update.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 PY
 [ "${PUBLISH:-1}" = 1 ] || { echo "Built only: dist/"; exit 0; }
 [ -z "$(git status --porcelain)" ] || { echo "ERROR: commit your changes first" >&2; exit 1; }
 git fetch -q origin main
 [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || { echo "ERROR: push first" >&2; exit 1; }
-gh release create "v$VERSION" dist/Dumcsi.zip dist/update.json --repo "$REPO" --target "$(git rev-parse HEAD)" --title "Dumcsi $VERSION" --notes-file RELEASE_NOTES.txt
+awk 'FNR==1 && NR>1 {print ""} {print}' release_notes/hu.txt release_notes/sk.txt release_notes/en.txt > dist/notes.txt
+gh release create "v$VERSION" dist/Dumcsi.zip dist/update.json --repo "$REPO" --target "$(git rev-parse HEAD)" --title "Dumcsi $VERSION" --notes-file dist/notes.txt

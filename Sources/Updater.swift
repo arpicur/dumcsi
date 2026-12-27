@@ -8,7 +8,8 @@ struct UpdateManifest: Decodable {
     let build: Int
     let url: String
     let signature: String
-    let notes: String?
+    let notes: String?                      // Hungarian; version 1.0 reads only this
+    let notesByLanguage: [String: String]?
 }
 
 struct UpdateError: LocalizedError {
@@ -43,11 +44,11 @@ final class Updater {
                 self.busy = false
                 guard let data = data, (resp as? HTTPURLResponse)?.statusCode == 200,
                       let m = try? JSONDecoder().decode(UpdateManifest.self, from: data) else {
-                    if manual { self.alert("Nem sikerült frissítést keresni.", err?.localizedDescription ?? "Próbáld meg később.") }
+                    if manual { self.alert(L("Nem sikerült frissítést keresni."), err?.localizedDescription ?? L("Próbáld meg később.")) }
                     return
                 }
                 guard m.build > self.currentBuild else {
-                    if manual { self.alert("A legújabb verziót használod.", "Verzió: \(self.currentVersion)") }
+                    if manual { self.alert(L("A legújabb verziót használod."), String(format: L("Verzió: %@"), self.currentVersion)) }
                     return
                 }
                 if manual || m.build != self.declinedBuild { self.offer(m) }
@@ -58,24 +59,26 @@ final class Updater {
     private func offer(_ m: UpdateManifest) {
         if unattended { return download(m) }
         busy = true
+        let lang = Bundle.main.preferredLocalizations.first ?? "en"
+        let notes = m.notesByLanguage?[lang] ?? m.notes ?? ""
         let a = NSAlert()
-        a.messageText = "Új verzió érhető el: \(m.version)"
-        a.informativeText = "A mostani verziód: \(currentVersion)" + ((m.notes ?? "").isEmpty ? "" : "\n\n\(m.notes!)")
-        a.addButton(withTitle: "Frissítés")
-        a.addButton(withTitle: "Később")
+        a.messageText = String(format: L("Új verzió érhető el: %@"), m.version)
+        a.informativeText = String(format: L("A mostani verziód: %@"), currentVersion) + (notes.isEmpty ? "" : "\n\n" + notes)
+        a.addButton(withTitle: L("Frissítés"))
+        a.addButton(withTitle: L("Később"))
         let answer = a.runModal()
         busy = false
         if answer == .alertFirstButtonReturn { download(m) } else { declinedBuild = m.build }
     }
 
     private func download(_ m: UpdateManifest) {
-        guard let url = URL(string: m.url), url.scheme == "https" else { return fail(UpdateError("Hibás frissítési adatok.")) }
+        guard let url = URL(string: m.url), url.scheme == "https" else { return fail(UpdateError(L("Hibás frissítési adatok."))) }
         busy = true
         showProgress()
         URLSession.shared.downloadTask(with: url) { tmp, resp, err in
             let result = Result<URL, Error> {
                 guard let tmp = tmp, (resp as? HTTPURLResponse)?.statusCode == 200 else {
-                    throw err ?? UpdateError("A letöltés nem sikerült.")
+                    throw err ?? UpdateError(L("A letöltés nem sikerült."))
                 }
                 return try self.verifyAndUnpack(tmp, m)
             }
@@ -94,7 +97,7 @@ final class Updater {
               let sig = Data(base64Encoded: m.signature),
               let key = try? Curve25519.Signing.PublicKey(rawRepresentation: keyData),
               key.isValidSignature(sig, for: data) else {
-            throw UpdateError("A frissítés aláírása nem érvényes, ezért nem telepítem.")
+            throw UpdateError(L("A frissítés aláírása nem érvényes, ezért nem telepítem."))
         }
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("DumcsiUpdate-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -109,7 +112,7 @@ final class Updater {
         let app = dir.appendingPathComponent("Dumcsi.app")
         guard p.terminationStatus == 0, let b = Bundle(url: app), b.bundleIdentifier == Bundle.main.bundleIdentifier,
               (Int(b.infoDictionary?["CFBundleVersion"] as? String ?? "") ?? 0) > currentBuild else {
-            throw UpdateError("A letöltött csomag hibás.")
+            throw UpdateError(L("A letöltött csomag hibás."))
         }
         return app
     }
@@ -117,10 +120,10 @@ final class Updater {
     private func install(_ newApp: URL) throws {
         let target = Bundle.main.bundleURL
         guard !target.path.contains("/AppTranslocation/") else {
-            throw UpdateError("Előbb húzd át a Dumcsit az Alkalmazások mappába, és onnan indítsd el.")
+            throw UpdateError(L("Előbb húzd át a Dumcsit az Alkalmazások mappába, és onnan indítsd el."))
         }
         guard FileManager.default.isWritableFile(atPath: target.deletingLastPathComponent().path) else {
-            throw UpdateError("Nincs írási jogod ehhez a mappához: \(target.deletingLastPathComponent().path)")
+            throw UpdateError(String(format: L("Nincs írási jogod ehhez a mappához: %@"), target.deletingLastPathComponent().path))
         }
         // Waits for this process to quit, swaps the bundle (restoring the old one on failure), starts it.
         let script = """
@@ -143,7 +146,7 @@ final class Updater {
         let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 320, height: 80), styleMask: [.titled], backing: .buffered, defer: false)
         w.isReleasedWhenClosed = false
         w.title = "Dumcsi"
-        let label = NSTextField(labelWithString: "Frissítés letöltése…")
+        let label = NSTextField(labelWithString: L("Frissítés letöltése…"))
         label.frame = NSRect(x: 20, y: 44, width: 280, height: 20)
         let bar = NSProgressIndicator(frame: NSRect(x: 20, y: 16, width: 280, height: 20))
         bar.isIndeterminate = true
@@ -155,7 +158,7 @@ final class Updater {
         progressWindow = w
     }
 
-    private func fail(_ e: Error) { alert("A frissítés nem sikerült.", e.localizedDescription) }
+    private func fail(_ e: Error) { alert(L("A frissítés nem sikerült."), e.localizedDescription) }
 
     private func alert(_ title: String, _ text: String) {
         if unattended { NSLog("MW update: %@ %@", title, text); return }

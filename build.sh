@@ -20,11 +20,13 @@ wait
 lipo -create build/m-arm64 build/m-x86_64 -output "$APP/Contents/MacOS/Dumcsi"
 strip -S -x "$APP/Contents/MacOS/Dumcsi"
 swift -vfsoverlay "$(pwd)/vfs/overlay.yaml" make_icon.swift build/AppIcon.iconset
+cp -R Resources/*.lproj "$APP/Contents/Resources/"
 iconutil -c icns build/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleName</key><string>Dumcsi</string>
   <key>CFBundleDisplayName</key><string>Dumcsi</string>
   <key>CFBundleIdentifier</key><string>local.personal.dumcsi</string>
@@ -37,8 +39,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>DUPublicKey</key><string>$PUBKEY</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>NSHighResolutionCapable</key><true/>
-  <key>NSCameraUsageDescription</key><string>Videóhívásokhoz.</string>
-  <key>NSMicrophoneUsageDescription</key><string>Hang- és videóhívásokhoz.</string>
+  <key>NSCameraUsageDescription</key><string>For video calls.</string>
+  <key>NSMicrophoneUsageDescription</key><string>For voice and video calls.</string>
 </dict></plist>
 PLIST
 xattr -cr "$APP"

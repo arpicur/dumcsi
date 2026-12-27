@@ -1,0 +1,1 @@
+Dumcsi now speaks English, Slovak and Hungarian. It follows the language of your Mac, and you can pick another one in the Dumcsi menu → Language.
