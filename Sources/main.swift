@@ -2,9 +2,6 @@ import Cocoa
 import WebKit
 import UserNotifications
 
-/// Interface text. Keys are the Hungarian texts; translations are in Resources/<language>.lproj.
-func L(_ key: String) -> String { NSLocalizedString(key, comment: "") }
-
 let startURL = URL(string: "https://www.facebook.com/messages/")!
 let allowedHosts = ["facebook.com", "messenger.com", "fbcdn.net", "fbsbx.com", "facebook.net", "meta.com"]
 
@@ -60,9 +57,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     var titleObservation: NSKeyValueObservation?
     var urlObservation: NSKeyValueObservation?
     let updater = Updater()
+    lazy var menuBarIcon = MenuBarIcon { [weak self] in
+        NSApp.activate(ignoringOtherApps: true)
+        self?.window.makeKeyAndOrderFront(nil)
+    }
+    lazy var settings = SettingsWindow { [weak self] in self?.menuBarIcon.apply() }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         buildMenu()
+        Prefs.applyIcon()
+        menuBarIcon.apply()
 
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()          // persistent login (cookies)
@@ -118,7 +122,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             let n = title[title.index(after: open)..<close]
             if Int(n) != nil { badge = String(n) }
         }
-        DispatchQueue.main.async { NSApp.dockTile.badgeLabel = badge.isEmpty ? nil : badge }
+        DispatchQueue.main.async {
+            NSApp.dockTile.badgeLabel = badge.isEmpty ? nil : badge
+            self.menuBarIcon.setUnread(badge)
+        }
     }
 
     // Re-open window when clicking the Dock icon
@@ -231,8 +238,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         guard message.name == "notify", let d = message.body as? [String: String] else { return }
         if NSApp.isActive && window.isKeyWindow { return }
         let c = UNMutableNotificationContent()
-        c.title = d["title"] ?? "Dumcsi"
-        c.body = d["body"] ?? ""
+        let hide = Prefs.hideNotificationContent
+        c.title = hide ? "Dumcsi" : d["title"] ?? "Dumcsi"
+        c.body = hide ? L("Új üzeneted érkezett.") : d["body"] ?? ""
         c.sound = .default
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil))
     }
@@ -241,6 +249,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         NSApp.activate(ignoringOtherApps: true); window.makeKeyAndOrderFront(nil); completionHandler()
     }
 
+    @objc func showSettings() { settings.show() }
     @objc func checkForUpdates() { updater.check(manual: true) }
     @objc func reload() { webView.reload() }
     @objc func goHome() { webView.load(URLRequest(url: startURL)) }
@@ -299,6 +308,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         let appMenu = NSMenu()
         appMenu.addItem(item(L("Frissítés keresése…"), #selector(checkForUpdates), ""))
         appMenu.addItem(.separator())
+        appMenu.addItem(item(L("Beállítások…"), #selector(showSettings), ","))
         let langTop = NSMenuItem(title: L("Nyelv"), action: nil, keyEquivalent: "")
         langTop.submenu = languageMenu()
         appMenu.addItem(langTop)

@@ -23,6 +23,7 @@ macOS 13 vagy újabb kell hozzá. Apple chipes és Inteles Macre is készült.
 - Mac-értesítést küld az új üzenetekről, és a Dockban mutatja az olvasatlanok számát.
 - Fájlokat küldhetsz és tölthetsz le vele. Hívásokhoz a kamera és a mikrofon használatát kéri.
 - Magyarul, szlovákul és angolul tud. Alapból a Mac nyelvét követi, más nyelv esetén angol. Átállítás: **Dumcsi menü → Nyelv**.
+- **Dumcsi menü → Beállítások:** ötféle ikon, az üzenetek tartalmának elrejtése az értesítésekben, indulás bejelentkezéskor, ikon a felső menüsorban az olvasatlanok számával.
 - Az ablak bezárása után is fut, hogy az értesítések megérkezzenek. Kilépés: **⌘Q**.
 
 ## Frissítés

@@ -1,1 +1,5 @@
-Dumcsi už vie po slovensky, maďarsky a anglicky. Predvolene sa riadi jazykom Macu, iný jazyk si vyberiete v menu Dumcsi → Jazyk.
+Nové okno Nastavenia (menu Dumcsi → Nastavenia):
+• výber z piatich ikon
+• skrytie obsahu správ v upozorneniach
+• automatické otvorenie pri prihlásení
+• ikona v hornej lište s počtom neprečítaných správ

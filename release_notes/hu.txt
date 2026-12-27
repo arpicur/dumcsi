@@ -1,1 +1,5 @@
-A Dumcsi mostantól magyarul, szlovákul és angolul is tud. Alapból a Mac nyelvét követi, de a Dumcsi menü → Nyelv pontban mást is választhatsz.
+Új Beállítások ablak (Dumcsi menü → Beállítások):
+• ötféle ikon közül választhatsz
+• elrejtheted az üzenetek tartalmát az értesítésekben
+• a Dumcsi elindulhat magától bejelentkezéskor
+• ikon a felső menüsorban az olvasatlan üzenetek számával

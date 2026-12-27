@@ -1,1 +1,5 @@
-Dumcsi now speaks English, Slovak and Hungarian. It follows the language of your Mac, and you can pick another one in the Dumcsi menu → Language.
+New Settings window (Dumcsi menu → Settings):
+• choose from five icons
+• hide message content in notifications
+• open Dumcsi at login
+• menu bar icon with the number of unread messages

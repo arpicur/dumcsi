@@ -12,14 +12,14 @@ cat > vfs/overlay.yaml <<YAML
   "name": "/Library/Developer/CommandLineTools/usr/include/swift/module.modulemap",
   "external-contents": "$(pwd)/vfs/empty.modulemap" } ] }
 YAML
-rm -rf build && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/AppIcon.iconset
+rm -rf build && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/AppIcon.iconset "$APP/Contents/Resources/icons"
 for a in arm64 x86_64; do
-  swiftc -O -target "$a-apple-macos13.0" -vfsoverlay "$(pwd)/vfs/overlay.yaml" -o "build/m-$a" Sources/main.swift Sources/Updater.swift -framework Cocoa -framework WebKit -framework UserNotifications &
+  swiftc -O -target "$a-apple-macos13.0" -vfsoverlay "$(pwd)/vfs/overlay.yaml" -o "build/m-$a" Sources/*.swift -framework Cocoa -framework WebKit -framework UserNotifications -framework ServiceManagement &
 done
 wait
 lipo -create build/m-arm64 build/m-x86_64 -output "$APP/Contents/MacOS/Dumcsi"
 strip -S -x "$APP/Contents/MacOS/Dumcsi"
-swift -vfsoverlay "$(pwd)/vfs/overlay.yaml" make_icon.swift build/AppIcon.iconset
+swift -vfsoverlay "$(pwd)/vfs/overlay.yaml" make_icon.swift build/AppIcon.iconset "$APP/Contents/Resources/icons"
 cp -R Resources/*.lproj "$APP/Contents/Resources/"
 iconutil -c icns build/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
 cat > "$APP/Contents/Info.plist" <<PLIST
