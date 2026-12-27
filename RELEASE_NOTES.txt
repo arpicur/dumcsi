@@ -1,0 +1,1 @@
+Az első nyilvános Dumcsi. Az app magától szól, ha van új verzió, és egy gombnyomással frissíthető.

@@ -1,0 +1,5 @@
+build/
+vfs/
+dist/
+.DS_Store
+*.key
