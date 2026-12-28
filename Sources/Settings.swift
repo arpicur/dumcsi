@@ -36,14 +36,15 @@ enum Prefs {
         get { d.string(forKey: "hotKey") ?? HotKey.choices[0].id }
         set { d.set(newValue, forKey: "hotKey") }
     }
-    /// Both work only in the season, see Festive
+    /// Works only in the season, see Festive
     static var festiveIcon: Bool {
         get { d.object(forKey: "festiveIcon") as? Bool ?? true }
         set { d.set(newValue, forKey: "festiveIcon") }
     }
-    static var snow: Bool {
-        get { d.object(forKey: "snow") as? Bool ?? true }
-        set { d.set(newValue, forKey: "snow") }
+    /// nil = the default theme, which follows the season
+    static var theme: String? {
+        get { d.string(forKey: "theme") }
+        set { d.set(newValue, forKey: "theme") }
     }
     static var lock: Bool {
         get { d.bool(forKey: "lock") }
@@ -131,7 +132,7 @@ final class SettingsWindow: NSObject, NSTextFieldDelegate {
     private let zoomLabel = NSTextField(labelWithString: "")
     private let onTopBox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
     private let xmasBox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
-    private let snowBox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+    private let effectBoxes = Effect.allCases.map { _ in NSButton(checkboxWithTitle: "", target: nil, action: nil) }
     private let quietLabel = NSTextField(labelWithString: "")
     private let quietOffButton = NSButton(title: "", target: nil, action: nil)
     private let loginBox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
@@ -156,7 +157,7 @@ final class SettingsWindow: NSObject, NSTextFieldDelegate {
         zoomLabel.stringValue = "\(Int((Prefs.zoom * 100).rounded()))%"
         onTopBox.state = Prefs.alwaysOnTop ? .on : .off
         xmasBox.state = Prefs.festiveIcon ? .on : .off
-        snowBox.state = Prefs.snow ? .on : .off
+        for (b, e) in zip(effectBoxes, Effect.allCases) { b.state = e.enabled ? .on : .off }
         loginBox.state = SMAppService.mainApp.status == .enabled ? .on : .off
         lockBox.state = Prefs.lock ? .on : .off
         lockTime.isEnabled = Prefs.lock
@@ -175,10 +176,12 @@ final class SettingsWindow: NSObject, NSTextFieldDelegate {
     func build() -> NSWindow {
         tabs = NSTabView()
         addTab("Kinézet", [heading("Ikon"), iconRow(), note("A választott ikon a Dockban látszik, amíg a Dumcsi fut."),
-                           heading("Karácsony"), row([check(xmasBox, "Karácsonyi ikon", #selector(toggleXmas)), check(snowBox, "Hóesés", #selector(toggleSnow))]),
-                           note("December 1. és január 6. között látszik, utána magától eltűnik."),
+                           heading("Téma"), themeMenu(), note("A címsor, a zárolt képernyő, a gombok és a linkek színe. Az alap téma december 1. és január 6. között karácsonyi zöld."),
+                           heading("Ünnepek"), row([check(xmasBox, "Karácsonyi ikon", #selector(toggleXmas))] + effectBoxes),
+                           note("Csak az ünnepek idején látszik: karácsonykor (december 1. – január 6.), szilveszterkor és újévkor, valamint húsvétkor."),
                            heading("Betűméret"), zoomRow(),
                            heading("Ablak"), check(onTopBox, "Mindig a többi ablak fölött marad", #selector(toggleOnTop))])
+        for (n, e) in Effect.allCases.enumerated() { effectBoxes[n].tag = n; _ = check(effectBoxes[n], e.name, #selector(toggleEffect(_:))) }
         let hide = check(NSButton(checkboxWithTitle: "", target: nil, action: nil), "Üzenet tartalmának elrejtése az értesítésekben", #selector(toggleHide(_:)))
         hide.state = Prefs.hideNotificationContent ? .on : .off
         quietOffButton.title = L("Kikapcsolás")
@@ -281,6 +284,17 @@ final class SettingsWindow: NSObject, NSTextFieldDelegate {
         zoomLabel.widthAnchor.constraint(equalToConstant: 48).isActive = true
         return row([small, zoomLabel, large, button("Eredeti méret", app, #selector(AppDelegate.zoomReset))])
     }
+    private func themeMenu() -> NSPopUpButton {
+        let p = NSPopUpButton()
+        for (name, t) in [("Alap", Theme.automatic())] + Theme.all.map({ ($0.name, $0) }) {
+            p.addItem(withTitle: L(name))
+            p.lastItem?.image = t.swatch
+        }
+        p.selectItem(at: Theme.all.firstIndex { $0.id == Prefs.theme }.map { $0 + 1 } ?? 0)
+        p.target = self
+        p.action = #selector(pickTheme(_:))
+        return p
+    }
     private func iconRow() -> NSView {
         iconButtons = []
         let r = NSStackView()
@@ -328,7 +342,8 @@ final class SettingsWindow: NSObject, NSTextFieldDelegate {
         Prefs.applyIcon()
     }
     @objc private func toggleXmas() { Prefs.festiveIcon = xmasBox.state == .on; Prefs.applyIcon() }
-    @objc private func toggleSnow() { app.setSnow(snowBox.state == .on) }
+    @objc private func toggleEffect(_ sender: NSButton) { app.setEffect(Effect.allCases[sender.tag], sender.state == .on) }
+    @objc private func pickTheme(_ sender: NSPopUpButton) { app.setTheme(sender.indexOfSelectedItem == 0 ? nil : Theme.all[sender.indexOfSelectedItem - 1].id) }
     private func markIcon() {
         for b in iconButtons {
             let on = Prefs.icons[b.tag].id == Prefs.icon

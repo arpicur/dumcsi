@@ -1,7 +1,3 @@
-Christmas edition!
-• An icon with a Santa hat in the Dock.
-• Snowfall in the window.
-
-It shows until January 6 and comes back by itself next December. Turn it off in Dumcsi menu → Settings → Appearance.
-
-Happy holidays!
+• Color themes: choose the color of the title bar, the lock screen, buttons and links in Dumcsi menu → Settings → Appearance. The default theme is Christmas green until January 6.
+• Confetti falls in the window on New Year's Eve and Day, and eggs at Easter. Turn them off in the same place.
+• The window title now says Dumcsi by ARpicur.

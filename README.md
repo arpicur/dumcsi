@@ -28,7 +28,8 @@ macOS 13 vagy újabb kell hozzá. Apple chipes és Inteles Macre is készült.
 - **Zárolás:** ha bekapcsolod, csak Touch ID-val vagy a Mac jelszavával nyílik meg. Az üzeneteket elrejti mások elől, de nem titkosítja.
 - **Két fiók:** a második külön ablakban, saját belépéssel fut. macOS 14 vagy újabb kell hozzá.
 - **Betűméret** (**⌘+** és **⌘−**) és **Mindig felül** (**⇧⌘T**).
-- **Karácsony:** december 1. és január 6. között mikulássapkás ikon és hóesés. Mindkettő kikapcsolható.
+- **Témák:** választható szín a címsornak, a zárolt képernyőnek, a gomboknak és a linkeknek.
+- **Ünnepek:** december 1. és január 6. között mikulássapkás ikon, hóesés és karácsonyi zöld alap téma, szilveszterkor és újévkor konfetti, húsvétkor tojások. Mindegyik kikapcsolható.
 - **További beállítások:** ötféle ikon, az üzenetek tartalmának elrejtése az értesítésekben, indulás bejelentkezéskor, ikon a felső menüsorban az olvasatlanok számával.
 - Az ablak bezárása után is fut, hogy az értesítések megérkezzenek. Kilépés: **⌘Q**.
 

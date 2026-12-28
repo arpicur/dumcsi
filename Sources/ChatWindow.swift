@@ -66,7 +66,7 @@ final class ChatWindow: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
     var onNotification: (ChatWindow, [String: String]) -> Void = { _, _ in }
     var onUnlock: () -> Void = {}
     private let lockScreen = LockScreen()
-    let snow = SnowView(frame: .zero)
+    let effects = EffectView(frame: .zero)
     private var titleObservation: NSKeyValueObservation?
     private var urlObservation: NSKeyValueObservation?
 
@@ -106,7 +106,7 @@ final class ChatWindow: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
         webView.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
 
         let content = NSView(frame: webView.frame)
-        for v in [webView, lockScreen, snow] as [NSView] {
+        for v in [webView, lockScreen, effects] as [NSView] {
             v.frame = content.bounds
             v.autoresizingMask = [.width, .height]
             content.addSubview(v)
@@ -139,11 +139,19 @@ final class ChatWindow: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
     }
 
     func applyPrefs() {
-        window.title = Prefs.secondAccount ? "Dumcsi – " + Prefs.accountName(account) : "Dumcsi"
+        window.title = "Dumcsi by ARpicur" + (Prefs.secondAccount ? " – " + Prefs.accountName(account) : "")
         window.level = Prefs.alwaysOnTop ? .floating : .normal
         webView.pageZoom = Prefs.zoom
         applyQuiet()
-        snow.set(Festive.showSnow)
+        applyTheme()
+        effects.set(Festive.effect)
+    }
+    func applyTheme() {
+        let theme = Theme.current
+        window.titlebarAppearsTransparent = !theme.id.isEmpty      // lets the window colour show in the title bar
+        window.backgroundColor = theme.windowColor
+        lockScreen.needsDisplay = true
+        webView.evaluateJavaScript(theme.script, completionHandler: nil)
     }
     func applyQuiet() {
         webView.evaluateJavaScript("window.__dumcsiQuiet = \(Prefs.isQuiet); undefined", completionHandler: nil)
@@ -201,7 +209,7 @@ final class ChatWindow: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
         return false
     }
 
-    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { applyQuiet() }
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { applyQuiet(); applyTheme() }
 
     func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.name == "notify", let d = message.body as? [String: String] else { return }

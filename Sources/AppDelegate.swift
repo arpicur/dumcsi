@@ -13,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     private var housekeeping: Timer?
     private var wasQuiet = false
     private var wasFestive = Festive.showIcon
+    private var shownTheme = Theme.current.id
 
     /// The chat the menu commands act on.
     var currentChat: ChatWindow { chats.first { $0.window.isKeyWindow } ?? chats[0] }
@@ -47,9 +48,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
 
     func tick() {
-        // The season starts or ends, or Low Power Mode or Reduce Motion changes
-        chats.forEach { $0.snow.set(Festive.showSnow) }
+        // A festive season starts or ends, or Low Power Mode or Reduce Motion changes
+        chats.forEach { $0.effects.set(Festive.effect) }
         if wasFestive != Festive.showIcon { wasFestive = Festive.showIcon; Prefs.applyIcon() }
+        if shownTheme != Theme.current.id { themeChanged() }
         if wasQuiet != Prefs.isQuiet { quietChanged() }
         lock.lockIfIdle()
     }
@@ -159,11 +161,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     @objc func checkForUpdates() { updater.check(manual: true) }
     @objc func lockNow() { lock.lockNow() }
     @objc func toggleOnTop() { Prefs.alwaysOnTop.toggle(); prefsChanged(); settings.refresh() }
-    @objc func toggleSnow() { setSnow(!Prefs.snow) }
-    func setSnow(_ on: Bool) {
-        Prefs.snow = on
-        chats.forEach { $0.snow.set(Festive.showSnow) }
+    @objc func toggleEffect() { if let e = Festive.seasonal { setEffect(e, !e.enabled) } }
+    func setEffect(_ e: Effect, _ on: Bool) {
+        e.enabled = on
+        chats.forEach { $0.effects.set(Festive.effect) }
         settings.refresh()
+    }
+    private func themeChanged() {
+        shownTheme = Theme.current.id
+        chats.forEach { $0.applyTheme() }
+    }
+    func setTheme(_ id: String?) {
+        Prefs.theme = id
+        themeChanged()
     }
     @objc func reload() { currentChat.webView.reload() }
     @objc func goHome() { currentChat.goHome() }
@@ -186,9 +196,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             item.title = Self.quietOffTitle
             return Prefs.isQuiet
         case #selector(lockNow): return Prefs.lock && !lock.locked
-        case #selector(toggleSnow):
-            item.state = Prefs.snow ? .on : .off
-            item.isHidden = !Festive.inSeason()
+        case #selector(toggleEffect):
+            item.isHidden = Festive.seasonal == nil
+            if let e = Festive.seasonal { item.title = L(e.name); item.state = e.enabled ? .on : .off }
         case #selector(toggleOnTop): item.state = Prefs.alwaysOnTop ? .on : .off
         default: break
         }
@@ -302,7 +312,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         viewMenu.addItem(item(L("Nagyobb szöveg"), #selector(zoomIn), "+"))
         viewMenu.addItem(item(L("Kisebb szöveg"), #selector(zoomOut), "-"))
         viewMenu.addItem(item(L("Eredeti méret"), #selector(zoomReset), "0"))
-        viewMenu.addItem(item(L("Hóesés"), #selector(toggleSnow), ""))
+        viewMenu.addItem(item(L("Hóesés"), #selector(toggleEffect), ""))
         let winMenu = NSMenu(title: L("Ablak"))
         for c in chats.isEmpty ? [0] : chats.map({ $0.account }) {
             let i = item(Prefs.secondAccount ? Prefs.accountName(c) : L("Dumcsi ablak"), #selector(showWindow(_:)), String(c + 1))

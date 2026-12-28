@@ -1,7 +1,3 @@
-Vianočné vydanie!
-• Ikona s mikulášskou čiapkou v Docku.
-• Sneženie v okne.
-
-Zobrazuje sa do 6. januára a budúci december sa samo vráti. Vypnete to tu: menu Dumcsi → Nastavenia → Vzhľad.
-
-Veselé sviatky!
+• Farebné témy: farbu záhlavia okna, uzamknutej obrazovky, tlačidiel a odkazov si môžete vybrať. Nájdete ich tu: menu Dumcsi → Nastavenia → Vzhľad. Predvolená téma je do 6. januára vianočná zelená.
+• Na Silvestra a Nový rok padajú v okne konfety, na Veľkú noc vajíčka. Vypnete to na tom istom mieste.
+• V záhlaví okna je teraz Dumcsi by ARpicur.

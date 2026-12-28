@@ -109,6 +109,6 @@ final class LockScreen: NSView {
     }
     required init?(coder: NSCoder) { fatalError() }
     override var isOpaque: Bool { true }
-    override func draw(_ dirtyRect: NSRect) { NSColor.windowBackgroundColor.setFill(); bounds.fill() }
+    override func draw(_ dirtyRect: NSRect) { Theme.current.windowColor.setFill(); bounds.fill() }
     @objc private func pressed() { onUnlock() }
 }

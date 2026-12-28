@@ -1,7 +1,3 @@
-Karácsonyi kiadás!
-• Mikulássapkás ikon a Dockban.
-• Hóesés az ablakban.
-
-Január 6-ig látszik, és jövő decemberben magától visszajön. Kikapcsolni itt tudod: Dumcsi menü → Beállítások → Kinézet.
-
-Boldog ünnepeket!
+• Színes témák: a címsor, a zárolt képernyő, a gombok és a linkek színe választható. Itt találod: Dumcsi menü → Beállítások → Kinézet. Az alap téma január 6-ig karácsonyi zöld.
+• Szilveszterkor és újévkor konfetti, húsvétkor tojások hullanak az ablakban. Ugyanitt kikapcsolható.
+• Az ablak fejlécében már ez áll: Dumcsi by ARpicur.
