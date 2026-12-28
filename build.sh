@@ -14,13 +14,14 @@ cat > vfs/overlay.yaml <<YAML
 YAML
 rm -rf build && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/AppIcon.iconset "$APP/Contents/Resources/icons"
 for a in arm64 x86_64; do
-  swiftc -O -target "$a-apple-macos13.0" -vfsoverlay "$(pwd)/vfs/overlay.yaml" -o "build/m-$a" Sources/*.swift -framework Cocoa -framework WebKit -framework UserNotifications -framework ServiceManagement &
+  swiftc -O -target "$a-apple-macos13.0" -vfsoverlay "$(pwd)/vfs/overlay.yaml" -o "build/m-$a" Sources/*.swift -framework Cocoa -framework WebKit -framework UserNotifications -framework ServiceManagement -framework LocalAuthentication -framework Carbon &
 done
 wait
 lipo -create build/m-arm64 build/m-x86_64 -output "$APP/Contents/MacOS/Dumcsi"
 strip -S -x "$APP/Contents/MacOS/Dumcsi"
 swift -vfsoverlay "$(pwd)/vfs/overlay.yaml" make_icon.swift build/AppIcon.iconset "$APP/Contents/Resources/icons"
 cp -R Resources/*.lproj "$APP/Contents/Resources/"
+for l in hu sk en; do cp "release_notes/$l.txt" "$APP/Contents/Resources/$l.lproj/WhatsNew.txt"; done
 iconutil -c icns build/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

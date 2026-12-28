@@ -1,5 +1,9 @@
-New Settings window (Dumcsi menu → Settings):
-• choose from five icons
-• hide message content in notifications
-• open Dumcsi at login
-• menu bar icon with the number of unread messages
+• Do Not Disturb: no notifications for an hour or until 8 AM.
+• Keyboard shortcut: ⌃⌥D shows or hides Dumcsi from any app.
+• Lock: opens only with Touch ID or the Mac’s password.
+• Two accounts: the second runs in its own window with its own login (macOS 14 or later).
+• Text size: larger or smaller text, and the app remembers it.
+• Always on top: the window stays above the others.
+• This window shows what changed after every update.
+
+Find it all in Dumcsi menu → Settings.

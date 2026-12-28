@@ -23,7 +23,12 @@ macOS 13 vagy újabb kell hozzá. Apple chipes és Inteles Macre is készült.
 - Mac-értesítést küld az új üzenetekről, és a Dockban mutatja az olvasatlanok számát.
 - Fájlokat küldhetsz és tölthetsz le vele. Hívásokhoz a kamera és a mikrofon használatát kéri.
 - Magyarul, szlovákul és angolul tud. Alapból a Mac nyelvét követi, más nyelv esetén angol. Átállítás: **Dumcsi menü → Nyelv**.
-- **Dumcsi menü → Beállítások:** ötféle ikon, az üzenetek tartalmának elrejtése az értesítésekben, indulás bejelentkezéskor, ikon a felső menüsorban az olvasatlanok számával.
+- **Ne zavarj:** egy óráig vagy reggel 8-ig elnémítja az értesítéseket. A Dumcsi menüből vagy a felső menüsor ikonjáról érhető el, jobb gombbal.
+- **Gyorsbillentyű:** a **⌃⌥D** bármelyik programból előhozza vagy elrejti. Másikat is választhatsz, vagy kikapcsolhatod.
+- **Zárolás:** ha bekapcsolod, csak Touch ID-val vagy a Mac jelszavával nyílik meg. Az üzeneteket elrejti mások elől, de nem titkosítja.
+- **Két fiók:** a második külön ablakban, saját belépéssel fut. macOS 14 vagy újabb kell hozzá.
+- **Betűméret** (**⌘+** és **⌘−**) és **Mindig felül** (**⇧⌘T**).
+- **További beállítások:** ötféle ikon, az üzenetek tartalmának elrejtése az értesítésekben, indulás bejelentkezéskor, ikon a felső menüsorban az olvasatlanok számával.
 - Az ablak bezárása után is fut, hogy az értesítések megérkezzenek. Kilépés: **⌘Q**.
 
 ## Frissítés

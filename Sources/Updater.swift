@@ -153,6 +153,7 @@ final class Updater {
         bar.startAnimation(nil)
         w.contentView?.addSubview(label)
         w.contentView?.addSubview(bar)
+        if Prefs.alwaysOnTop { w.level = .floating }
         w.center()
         w.makeKeyAndOrderFront(nil)
         progressWindow = w
