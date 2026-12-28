@@ -1,9 +1,7 @@
-• Ne zavarj: egy óráig vagy reggel 8-ig nem jön értesítés.
-• Gyorsbillentyű: a ⌃⌥D bármelyik programból előhozza vagy elrejti a Dumcsit.
-• Zárolás: csak Touch ID-val vagy a Mac jelszavával nyílik.
-• Két fiók: a második külön ablakban, saját belépéssel fut (macOS 14-től).
-• Betűméret: nagyobb vagy kisebb szöveg, az app megjegyzi.
-• Mindig felül: az ablak a többi fölött marad.
-• Ez az ablak minden frissítés után megmutatja, mi változott.
+Karácsonyi kiadás!
+• Mikulássapkás ikon a Dockban.
+• Hóesés az ablakban.
 
-Mindent itt találsz: Dumcsi menü → Beállítások.
+Január 6-ig látszik, és jövő decemberben magától visszajön. Kikapcsolni itt tudod: Dumcsi menü → Beállítások → Kinézet.
+
+Boldog ünnepeket!

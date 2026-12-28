@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     lazy var settings = SettingsWindow(app: self)
     private var housekeeping: Timer?
     private var wasQuiet = false
+    private var wasFestive = Festive.showIcon
 
     /// The chat the menu commands act on.
     var currentChat: ChatWindow { chats.first { $0.window.isKeyWindow } ?? chats[0] }
@@ -46,6 +47,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
 
     func tick() {
+        // The season starts or ends, or Low Power Mode or Reduce Motion changes
+        chats.forEach { $0.snow.set(Festive.showSnow) }
+        if wasFestive != Festive.showIcon { wasFestive = Festive.showIcon; Prefs.applyIcon() }
         if wasQuiet != Prefs.isQuiet { quietChanged() }
         lock.lockIfIdle()
     }
@@ -155,6 +159,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     @objc func checkForUpdates() { updater.check(manual: true) }
     @objc func lockNow() { lock.lockNow() }
     @objc func toggleOnTop() { Prefs.alwaysOnTop.toggle(); prefsChanged(); settings.refresh() }
+    @objc func toggleSnow() { setSnow(!Prefs.snow) }
+    func setSnow(_ on: Bool) {
+        Prefs.snow = on
+        chats.forEach { $0.snow.set(Festive.showSnow) }
+        settings.refresh()
+    }
     @objc func reload() { currentChat.webView.reload() }
     @objc func goHome() { currentChat.goHome() }
     @objc func goBack() { currentChat.webView.goBack() }
@@ -176,6 +186,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             item.title = Self.quietOffTitle
             return Prefs.isQuiet
         case #selector(lockNow): return Prefs.lock && !lock.locked
+        case #selector(toggleSnow):
+            item.state = Prefs.snow ? .on : .off
+            item.isHidden = !Festive.inSeason()
         case #selector(toggleOnTop): item.state = Prefs.alwaysOnTop ? .on : .off
         default: break
         }
@@ -289,6 +302,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         viewMenu.addItem(item(L("Nagyobb szöveg"), #selector(zoomIn), "+"))
         viewMenu.addItem(item(L("Kisebb szöveg"), #selector(zoomOut), "-"))
         viewMenu.addItem(item(L("Eredeti méret"), #selector(zoomReset), "0"))
+        viewMenu.addItem(item(L("Hóesés"), #selector(toggleSnow), ""))
         let winMenu = NSMenu(title: L("Ablak"))
         for c in chats.isEmpty ? [0] : chats.map({ $0.account }) {
             let i = item(Prefs.secondAccount ? Prefs.accountName(c) : L("Dumcsi ablak"), #selector(showWindow(_:)), String(c + 1))

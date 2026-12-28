@@ -36,6 +36,15 @@ enum Prefs {
         get { d.string(forKey: "hotKey") ?? HotKey.choices[0].id }
         set { d.set(newValue, forKey: "hotKey") }
     }
+    /// Both work only in the season, see Festive
+    static var festiveIcon: Bool {
+        get { d.object(forKey: "festiveIcon") as? Bool ?? true }
+        set { d.set(newValue, forKey: "festiveIcon") }
+    }
+    static var snow: Bool {
+        get { d.object(forKey: "snow") as? Bool ?? true }
+        set { d.set(newValue, forKey: "snow") }
+    }
     static var lock: Bool {
         get { d.bool(forKey: "lock") }
         set { d.set(newValue, forKey: "lock") }
@@ -70,7 +79,7 @@ enum Prefs {
     }
     /// Changes the Dock icon while the app runs. The app file is left alone: changing it would break its signature.
     static func applyIcon() {
-        NSApp.applicationIconImage = icon == icons[0].id ? nil : image(icon)
+        NSApp.applicationIconImage = Festive.showIcon ? image("xmas") : icon == icons[0].id ? nil : image(icon)
     }
 }
 
@@ -121,6 +130,8 @@ final class SettingsWindow: NSObject, NSTextFieldDelegate {
 
     private let zoomLabel = NSTextField(labelWithString: "")
     private let onTopBox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+    private let xmasBox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+    private let snowBox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
     private let quietLabel = NSTextField(labelWithString: "")
     private let quietOffButton = NSButton(title: "", target: nil, action: nil)
     private let loginBox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
@@ -144,6 +155,8 @@ final class SettingsWindow: NSObject, NSTextFieldDelegate {
         guard window != nil else { return }
         zoomLabel.stringValue = "\(Int((Prefs.zoom * 100).rounded()))%"
         onTopBox.state = Prefs.alwaysOnTop ? .on : .off
+        xmasBox.state = Prefs.festiveIcon ? .on : .off
+        snowBox.state = Prefs.snow ? .on : .off
         loginBox.state = SMAppService.mainApp.status == .enabled ? .on : .off
         lockBox.state = Prefs.lock ? .on : .off
         lockTime.isEnabled = Prefs.lock
@@ -162,6 +175,8 @@ final class SettingsWindow: NSObject, NSTextFieldDelegate {
     func build() -> NSWindow {
         tabs = NSTabView()
         addTab("Kinézet", [heading("Ikon"), iconRow(), note("A választott ikon a Dockban látszik, amíg a Dumcsi fut."),
+                           heading("Karácsony"), row([check(xmasBox, "Karácsonyi ikon", #selector(toggleXmas)), check(snowBox, "Hóesés", #selector(toggleSnow))]),
+                           note("December 1. és január 6. között látszik, utána magától eltűnik."),
                            heading("Betűméret"), zoomRow(),
                            heading("Ablak"), check(onTopBox, "Mindig a többi ablak fölött marad", #selector(toggleOnTop))])
         let hide = check(NSButton(checkboxWithTitle: "", target: nil, action: nil), "Üzenet tartalmának elrejtése az értesítésekben", #selector(toggleHide(_:)))
@@ -308,9 +323,12 @@ final class SettingsWindow: NSObject, NSTextFieldDelegate {
 
     @objc private func pickIcon(_ sender: NSButton) {
         Prefs.icon = Prefs.icons[sender.tag].id
+        if Festive.showIcon { Prefs.festiveIcon = false; refresh() }     // the picked icon should show at once
         markIcon()
         Prefs.applyIcon()
     }
+    @objc private func toggleXmas() { Prefs.festiveIcon = xmasBox.state == .on; Prefs.applyIcon() }
+    @objc private func toggleSnow() { app.setSnow(snowBox.state == .on) }
     private func markIcon() {
         for b in iconButtons {
             let on = Prefs.icons[b.tag].id == Prefs.icon

@@ -1,9 +1,7 @@
-• Nerušiť: hodinu alebo do 8:00 ráno neprídu žiadne upozornenia.
-• Klávesová skratka: ⌃⌥D zobrazí alebo skryje Dumcsi z ktorejkoľvek aplikácie.
-• Zámok: otvorí sa len pomocou Touch ID alebo hesla k Macu.
-• Dva účty: druhý beží v samostatnom okne s vlastným prihlásením (od macOS 14).
-• Veľkosť textu: väčší alebo menší text, aplikácia si ho zapamätá.
-• Vždy navrchu: okno zostane nad ostatnými.
-• Toto okno po každej aktualizácii ukáže, čo sa zmenilo.
+Vianočné vydanie!
+• Ikona s mikulášskou čiapkou v Docku.
+• Sneženie v okne.
 
-Všetko nájdete tu: menu Dumcsi → Nastavenia.
+Zobrazuje sa do 6. januára a budúci december sa samo vráti. Vypnete to tu: menu Dumcsi → Nastavenia → Vzhľad.
+
+Veselé sviatky!

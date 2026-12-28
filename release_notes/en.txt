@@ -1,9 +1,7 @@
-• Do Not Disturb: no notifications for an hour or until 8 AM.
-• Keyboard shortcut: ⌃⌥D shows or hides Dumcsi from any app.
-• Lock: opens only with Touch ID or the Mac’s password.
-• Two accounts: the second runs in its own window with its own login (macOS 14 or later).
-• Text size: larger or smaller text, and the app remembers it.
-• Always on top: the window stays above the others.
-• This window shows what changed after every update.
+Christmas edition!
+• An icon with a Santa hat in the Dock.
+• Snowfall in the window.
 
-Find it all in Dumcsi menu → Settings.
+It shows until January 6 and comes back by itself next December. Turn it off in Dumcsi menu → Settings → Appearance.
+
+Happy holidays!
